@@ -2,7 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import GalwanScene from './components/GalwanScene';
 import SoldierModal from './components/SoldierModal';
+import VoiceoverControls from './components/VoiceoverControls';
+import { voiceover } from './utils/voiceover';
 import './App.css';
+
+const CHAPTER_COUNT = 8;
 
 const descStyle = {
   maxWidth: '480px',
@@ -13,52 +17,43 @@ const descStyle = {
   textShadow: '0 2px 14px rgba(0, 0, 0, 0.9)',
 };
 
-const legendStyle = {
-  position: 'fixed',
-  right: '1.5rem',
-  bottom: '4.2rem',
-  zIndex: 10,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '0.4rem',
-  padding: '0.55rem 0.85rem',
-  background: 'rgba(9, 14, 18, 0.72)',
-  backdropFilter: 'blur(6px)',
-  border: '1px solid rgba(255, 255, 255, 0.14)',
-  borderRadius: '6px',
-  fontSize: '0.72rem',
-  letterSpacing: '0.08em',
-  textTransform: 'uppercase',
-  color: 'rgba(235, 240, 235, 0.88)',
-  pointerEvents: 'none',
-};
-
-const legendRowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '0.5rem',
-};
-
 export default function App() {
   const scrollProgress = useRef(0);
   const [selectedSoldier, setSelectedSoldier] = useState(null);
+  const [activeChapter, setActiveChapter] = useState(0);
+  const [entered, setEntered] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
       if (maxScroll > 0) {
-        scrollProgress.current = Math.min(
+        const progress = Math.min(
           Math.max(window.scrollY / maxScroll, 0),
           1
         );
+        scrollProgress.current = progress;
+        const chapterIdx = Math.min(
+          CHAPTER_COUNT - 1,
+          Math.floor(progress * CHAPTER_COUNT)
+        );
+        setActiveChapter(chapterIdx);
+        if (entered) {
+          voiceover.onScrollChapter(chapterIdx);
+        }
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [entered]);
+
+  const handleEnterMemorial = () => {
+    voiceover.unlock();
+    setEntered(true);
+    voiceover.playChapter(activeChapter, true);
+  };
 
   return (
     <div className="app-container">
@@ -92,33 +87,61 @@ export default function App() {
       <div className="letterbox top" />
       <div className="letterbox bottom" />
 
-      {/* Compact Force Differentiation Legend */}
-      <aside style={legendStyle} aria-label="Force Identification Legend">
-        <div style={legendRowStyle}>
+      {/* Voiceover Toggle & Replay */}
+      {entered && <VoiceoverControls activeChapter={activeChapter} />}
+
+      {/* Enter Memorial Splash (Unlocks Browser Audio) */}
+      {!entered && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 30,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'rgba(7, 11, 16, 0.72)',
+            backdropFilter: 'blur(4px)',
+            textAlign: 'center',
+            padding: '2rem',
+          }}
+        >
           <span
             style={{
-              width: '10px',
-              height: '10px',
-              borderRadius: '2px',
-              background: 'linear-gradient(180deg, #ff9933 0%, #48633d 55%, #138808 100%)',
-              border: '1px solid rgba(255,255,255,0.4)',
+              fontSize: '0.8rem',
+              letterSpacing: '0.2em',
+              color: '#c9a453',
+              marginBottom: '0.75rem',
             }}
-          />
-          <span>Indian Army (Olive / Patka / Tricolour)</span>
-        </div>
-        <div style={legendRowStyle}>
-          <span
+          >
+            15 JUNE 2020 • LADAKH • 14,000 FT
+          </span>
+          <h1 style={{ margin: 0, fontSize: 'clamp(2.2rem, 5vw, 3.6rem)' }}>
+            Galwan Valley Memorial
+          </h1>
+          <p style={{ ...descStyle, marginTop: '0.9rem', marginBottom: '1.8rem' }}>
+            Interactive 3D chronicle with chapter narration and the Wall of Valour.
+          </p>
+          <button
+            type="button"
+            onClick={handleEnterMemorial}
             style={{
-              width: '10px',
-              height: '10px',
-              borderRadius: '2px',
-              background: 'linear-gradient(180deg, #e03c31 0%, #434e59 60%)',
-              border: '1px solid rgba(255,255,255,0.3)',
+              padding: '0.85rem 2.2rem',
+              borderRadius: '4px',
+              border: '1px solid #c9a453',
+              background: 'rgba(201, 164, 83, 0.16)',
+              color: '#f5e2b0',
+              fontSize: '0.92rem',
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              cursor: 'pointer',
             }}
-          />
-          <span>Chinese PLA (Slate / Visor / Crimson)</span>
+          >
+            Enter Memorial
+          </button>
         </div>
-      </aside>
+      )}
 
       {/* Scroll-Driven 8-Chapter Timeline */}
       <main
@@ -225,7 +248,7 @@ export default function App() {
           <p className="chapter-desc" style={descStyle}>
             Honouring Col. B. Santosh Babu (Maha Vir Chakra) and the 20 Indian
             Army soldiers who gave their today for India&apos;s tomorrow. Click
-            any monolith to remember them.
+            any portrait on the wall to remember them.
           </p>
         </section>
       </main>
