@@ -185,30 +185,3 @@ body {
 .card-nav button:hover {
   color: #d99b43;
 }
-.letterbox {
-  position: fixed;
-  left: 0;
-  right: 0;
-  height: 48px;
-  background: #040609;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.letterbox.top {
-  top: 0;
-}
-
-.letterbox.bottom {
-  bottom: 0;
-}
-
-.hud-top {
-  top: 16px;
-  z-index: 4;
-}
-
-.hud-footer {
-  bottom: 16px;
-  z-index: 4;
-}

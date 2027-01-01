@@ -717,32 +717,63 @@ function CounterattackLight({ scrollProgress }) {
   );
 }
 
-// CH 6: Clean Cold Moonlight & Fine Freezing Spray over the Open Galwan River
+// CH 6: Smooth Feathered Glacial Mist Vapor + Riverbank Boulders (No Blocky Spheres)
 function GlacialRiverMist({ scrollProgress }) {
   const pointsRef = useRef();
   const matRef = useRef();
   const lightRef = useRef();
-  const count = 140;
+  const count = 85;
+
+  // Soft radial-gradient mist texture so every wisp fades out smoothly with zero hard edges
+  const mistTexture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+    grad.addColorStop(0, 'rgba(186, 218, 238, 0.55)');
+    grad.addColorStop(0.45, 'rgba(155, 195, 217, 0.22)');
+    grad.addColorStop(1, 'rgba(155, 195, 217, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, []);
+
+  useEffect(() => () => mistTexture.dispose(), [mistTexture]);
 
   const { positions, seeds } = useMemo(() => {
     const pos = new Float32Array(count * 3);
     const s = [];
     for (let i = 0; i < count; i++) {
-      const z = -19 - hash2D(i * 3.1, 1.7) * 12;
-      const xOffset = (hash2D(i * 7.3, 4.2) - 0.5) * 9.0;
-      const y = 0.35 + hash2D(i * 2.1, 9.5) * 2.2;
+      const z = -22.5 - hash2D(i * 3.1, 1.7) * 14.5;
+      const xOffset = (hash2D(i * 7.3, 4.2) - 0.5) * 8.5;
+      const y = 0.45 + hash2D(i * 2.1, 9.5) * 1.45;
       pos[i * 3] = riverX(z) + xOffset;
       pos[i * 3 + 1] = y;
       pos[i * 3 + 2] = z;
       s.push({
         baseX: riverX(z) + xOffset,
         baseY: y,
-        speed: 0.4 + hash2D(i, 5.5) * 0.5,
+        baseZ: z,
+        speed: 0.35 + hash2D(i, 5.5) * 0.45,
         phase: i * 1.37,
       });
     }
     return { positions: pos, seeds: s };
   }, []);
+
+  const boulders = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, i) => {
+        const side = i % 2 === 0 ? -1 : 1;
+        const z = -25 - i * 0.85;
+        const x = riverX(z) + side * (4.4 + (i % 3) * 0.9);
+        return { x, y: getTerrainY(x, z), z, s: 0.45 + (i % 3) * 0.3 };
+      }),
+    []
+  );
 
   useFrame(({ clock }) => {
     const t = scrollProgress?.current ?? 0;
@@ -755,18 +786,18 @@ function GlacialRiverMist({ scrollProgress }) {
       const arr = pointsRef.current.geometry.attributes.position.array;
       for (let i = 0; i < count; i++) {
         const sd = seeds[i];
-        arr[i * 3] = sd.baseX + Math.sin(elapsed * sd.speed + sd.phase) * 0.6;
-        arr[i * 3 + 1] = sd.baseY + Math.cos(elapsed * 0.6 + sd.phase) * 0.15;
+        arr[i * 3] = sd.baseX + Math.sin(elapsed * sd.speed + sd.phase) * 0.9;
+        arr[i * 3 + 1] = sd.baseY + Math.cos(elapsed * 0.45 + sd.phase) * 0.18;
       }
       pointsRef.current.geometry.attributes.position.needsUpdate = true;
     }
 
     if (matRef.current) {
-      matRef.current.opacity = 0.45 * vis;
+      matRef.current.opacity = 0.28 * vis;
     }
 
     if (lightRef.current) {
-      lightRef.current.intensity = 6.0 * vis;
+      lightRef.current.intensity = 6.5 * vis;
     }
   });
 
@@ -783,18 +814,26 @@ function GlacialRiverMist({ scrollProgress }) {
         </bufferGeometry>
         <pointsMaterial
           ref={matRef}
-          color="#b8dcf2"
-          size={0.14}
+          map={mistTexture}
+          size={3.8}
           sizeAttenuation
           transparent
           opacity={0}
           depthWrite={false}
+          blending={THREE.NormalBlending}
         />
       </points>
 
+      {boulders.map((b, i) => (
+        <mesh key={i} position={[b.x, b.y + 0.15, b.z]} scale={b.s} castShadow>
+          <dodecahedronGeometry args={[1, 0]} />
+          <meshStandardMaterial color="#2a3338" roughness={0.88} />
+        </mesh>
+      ))}
+
       <pointLight
         ref={lightRef}
-        position={[riverX(-25), 4.5, -25]}
+        position={[riverX(-29), 4.5, -29]}
         color="#6fb7e6"
         intensity={0}
         distance={24}
