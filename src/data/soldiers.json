@@ -1,0 +1,22 @@
+[
+  { "id": 1, "rank": "Colonel", "name": "Bikumalla Santosh Babu", "hometown": "Hyderabad", "state": "Telangana", "note": "Commanding Officer, 16 Bihar · Maha Vir Chakra (Posthumous)" },
+  { "id": 2, "rank": "Naib Subedar", "name": "Nuduram Soren", "hometown": "Mayurbhanj", "state": "Odisha", "note": "16 Bihar · Vir Chakra (Posthumous)" },
+  { "id": 3, "rank": "Naib Subedar", "name": "Mandeep Singh", "hometown": "Patiala", "state": "Punjab", "note": "3 Medium Regiment" },
+  { "id": 4, "rank": "Naib Subedar", "name": "Satnam Singh", "hometown": "Gurdaspur", "state": "Punjab", "note": "3 Medium Regiment" },
+  { "id": 5, "rank": "Havildar", "name": "K. Palani", "hometown": "Madurai", "state": "Tamil Nadu", "note": "81 Field Regiment · Vir Chakra (Posthumous)" },
+  { "id": 6, "rank": "Havildar", "name": "Sunil Kumar", "hometown": "Patna", "state": "Bihar", "note": "16 Bihar" },
+  { "id": 7, "rank": "Havildar", "name": "Bipul Roy", "hometown": "Meerut City", "state": "Uttar Pradesh", "note": "81 MPSC" },
+  { "id": 8, "rank": "Naik", "name": "Deepak Kumar", "hometown": "Rewa", "state": "Madhya Pradesh", "note": "16 Bihar · Vir Chakra (Posthumous)" },
+  { "id": 9, "rank": "Sepoy", "name": "Rajesh Orang", "hometown": "Birbhum", "state": "West Bengal", "note": "16 Bihar" },
+  { "id": 10, "rank": "Sepoy", "name": "Kundan Kumar Ojha", "hometown": "Sahibganj", "state": "Jharkhand", "note": "16 Bihar" },
+  { "id": 11, "rank": "Sepoy", "name": "Ganesh Ram", "hometown": "Kanker", "state": "Chhattisgarh", "note": "16 Bihar" },
+  { "id": 12, "rank": "Sepoy", "name": "Chandrakanta Pradhan", "hometown": "Kandhamal", "state": "Odisha", "note": "16 Bihar" },
+  { "id": 13, "rank": "Sepoy", "name": "Ankush", "hometown": "Hamirpur", "state": "Himachal Pradesh", "note": "3 Punjab" },
+  { "id": 14, "rank": "Sepoy", "name": "Gurbinder", "hometown": "Sangrur", "state": "Punjab", "note": "3 Punjab" },
+  { "id": 15, "rank": "Sepoy", "name": "Gurtej Singh", "hometown": "Mansa", "state": "Punjab", "note": "3 Punjab · Vir Chakra (Posthumous)" },
+  { "id": 16, "rank": "Sepoy", "name": "Chandan Kumar", "hometown": "Bhojpur", "state": "Bihar", "note": "16 Bihar" },
+  { "id": 17, "rank": "Sepoy", "name": "Kundan Kumar", "hometown": "Saharsa", "state": "Bihar", "note": "16 Bihar" },
+  { "id": 18, "rank": "Sepoy", "name": "Aman Kumar", "hometown": "Samastipur", "state": "Bihar", "note": "16 Bihar" },
+  { "id": 19, "rank": "Sepoy", "name": "Jai Kishor Singh", "hometown": "Vaishali", "state": "Bihar", "note": "16 Bihar" },
+  { "id": 20, "rank": "Sepoy", "name": "Ganesh Hansda", "hometown": "East Singhbhum", "state": "Jharkhand", "note": "16 Bihar" }
+]
