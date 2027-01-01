@@ -26,38 +26,44 @@ const FALLBACK_GALLANTS = [
   { id: 20, rank: 'Sepoy', name: 'Ganesh Hansda' },
 ];
 
-// Draws a crisp brass header inscription at the top of the Wall of Valour
 function useWallHeaderTexture() {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 1280;
-    canvas.height = 160;
+    canvas.height = 170;
     const ctx = canvas.getContext('2d');
 
     ctx.fillStyle = '#14171a';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle Tricolour hairline accent across top edge
-    ctx.fillStyle = '#FF9933';
-    ctx.fillRect(160, 18, 320, 4);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(480, 18, 320, 4);
-    ctx.fillStyle = '#138808';
-    ctx.fillRect(800, 18, 320, 4);
+    ctx.strokeStyle = 'rgba(201, 164, 83, 0.55)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
 
-    // Engraved gold title
+    ctx.fillStyle = '#FF9933';
+    ctx.fillRect(220, 24, 280, 5);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(500, 24, 280, 5);
+    ctx.fillStyle = '#138808';
+    ctx.fillRect(780, 24, 280, 5);
+
     ctx.fillStyle = '#e6c57a';
-    ctx.font = '600 44px Georgia, "Times New Roman", serif';
+    ctx.font = '600 40px Georgia, "Times New Roman", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('GALWAN VALLEY  •  WALL OF VALOUR', canvas.width / 2, 74);
+    ctx.fillText('GALWAN VALLEY  •  WALL OF VALOUR', canvas.width / 2, 82);
 
     ctx.fillStyle = '#a8b3bd';
-    ctx.font = '500 22px "Segoe UI", Arial, sans-serif';
-    ctx.fillText('15 JUNE 2020  •  IN MEMORY OF THE 20 BRAVEHEARTS', canvas.width / 2, 126);
+    ctx.font = '500 21px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(
+      '15 JUNE 2020  •  IN MEMORY OF THE 20 BRAVEHEARTS',
+      canvas.width / 2,
+      132
+    );
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
     return tex;
   }, []);
 
@@ -65,7 +71,6 @@ function useWallHeaderTexture() {
   return texture;
 }
 
-// Draws either the soldier's real image (auto-cropped) or a dignified memorial placeholder
 function drawPortraitCanvas(canvas, soldier, index, img = null) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
@@ -73,12 +78,10 @@ function drawPortraitCanvas(canvas, soldier, index, img = null) {
   const plateHeight = 112;
   const photoH = h - plateHeight;
 
-  // Deep slate background
   ctx.fillStyle = '#171b1f';
   ctx.fillRect(0, 0, w, h);
 
   if (img) {
-    // Center-crop image (face-biased slightly upward so heads are never cut off)
     const imgRatio = img.width / img.height;
     const boxRatio = w / photoH;
     let sx = 0;
@@ -96,21 +99,25 @@ function drawPortraitCanvas(canvas, soldier, index, img = null) {
 
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, photoH);
 
-    // Subtle dark vignette at bottom of photo for clean blend into nameplate
     const grad = ctx.createLinearGradient(0, photoH - 95, 0, photoH);
     grad.addColorStop(0, 'rgba(12, 15, 18, 0)');
     grad.addColorStop(1, 'rgba(12, 15, 18, 0.92)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, photoH - 95, w, 95);
   } else {
-    // Clean engraved silhouette fallback until real image is placed in public/soldiers/
-    const bgGrad = ctx.createRadialGradient(w / 2, photoH * 0.45, 20, w / 2, photoH * 0.5, w * 0.75);
+    const bgGrad = ctx.createRadialGradient(
+      w / 2,
+      photoH * 0.45,
+      20,
+      w / 2,
+      photoH * 0.5,
+      w * 0.75
+    );
     bgGrad.addColorStop(0, '#273033');
     bgGrad.addColorStop(1, '#121518');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, photoH);
 
-    // Subtle silhouette bust
     ctx.fillStyle = 'rgba(212, 175, 55, 0.16)';
     ctx.beginPath();
     ctx.arc(w / 2, photoH * 0.36, 62, 0, Math.PI * 2);
@@ -119,18 +126,15 @@ function drawPortraitCanvas(canvas, soldier, index, img = null) {
     ctx.ellipse(w / 2, photoH * 0.74, 118, 92, 0, Math.PI, Math.PI * 2);
     ctx.fill();
 
-    // Small helper hint for adding the file
     ctx.fillStyle = 'rgba(212, 175, 55, 0.55)';
     ctx.font = '600 18px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`public/soldiers/${index + 1}.jpg`, w / 2, photoH - 28);
+    ctx.fillText(`soldier ${index + 1}.jpg`, w / 2, photoH - 28);
   }
 
-  // Nameplate bar at bottom
   ctx.fillStyle = '#111417';
   ctx.fillRect(0, photoH, w, plateHeight);
 
-  // Thin gold divider line
   ctx.fillStyle = '#c9a453';
   ctx.fillRect(24, photoH, w - 48, 3);
 
@@ -161,13 +165,11 @@ function drawPortraitCanvas(canvas, soldier, index, img = null) {
     ctx.fillText(String(sub).toUpperCase(), w / 2, photoH + 84, w - 40);
   }
 
-  // Outer brass border
   ctx.strokeStyle = '#b99342';
   ctx.lineWidth = 8;
   ctx.strokeRect(4, 4, w - 8, h - 8);
 }
 
-// Individual Framed Portrait on the Wall
 function SoldierPortraitFrame({
   soldier,
   index,
@@ -190,24 +192,32 @@ function SoldierPortraitFrame({
     return { canvas: c, texture: tex };
   }, [soldier, index]);
 
-  // Try loading the real photo automatically from soldier.image / public/soldiers/1.jpg..20.jpg
+  // Auto-loads "soldier 1.jpg" .. "soldier 20.jpg", extensionless "soldier 3", and "1.jpg" .. "20.jpg"
   useEffect(() => {
     let cancelled = false;
     const num = index + 1;
+    const padded = String(num).padStart(2, '0');
     const explicitPath = soldier?.image || soldier?.photo || soldier?.img || null;
+    const exts = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'jfif'];
 
     const candidates = [
       explicitPath,
-      `/soldiers/${num}.jpg`,
-      `/soldiers/${num}.jpeg`,
-      `/soldiers/${num}.png`,
-      `/soldiers/${num}.webp`,
-      soldier?.id ? `/soldiers/${soldier.id}.jpg` : null,
-      soldier?.id ? `/soldiers/${soldier.id}.png` : null,
-    ].filter(Boolean);
+      ...exts.map((ext) => encodeURI(`/soldiers/soldier ${num}.${ext}`)),
+      encodeURI(`/soldiers/soldier ${num}`),
+      ...exts.map((ext) => `/soldiers/soldier_${num}.${ext}`),
+      ...exts.map((ext) => `/soldiers/${num}.${ext}`),
+      ...(padded !== String(num)
+        ? [
+            encodeURI(`/soldiers/soldier ${padded}.jpg`),
+            `/soldiers/${padded}.jpg`,
+          ]
+        : []),
+    ];
+
+    const uniqueCandidates = [...new Set(candidates.filter(Boolean))];
 
     const tryLoad = (idx) => {
-      if (cancelled || idx >= candidates.length) return;
+      if (cancelled || idx >= uniqueCandidates.length) return;
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -216,7 +226,7 @@ function SoldierPortraitFrame({
         texture.needsUpdate = true;
       };
       img.onerror = () => tryLoad(idx + 1);
-      img.src = candidates[idx];
+      img.src = uniqueCandidates[idx];
     };
 
     tryLoad(0);
@@ -258,7 +268,6 @@ function SoldierPortraitFrame({
         document.body.style.cursor = 'auto';
       }}
     >
-      {/* Raised Bronze/Gold Frame Backing */}
       <mesh position={[0, 0, 0]} castShadow>
         <boxGeometry args={[1.3, 1.62, 0.08]} />
         <meshStandardMaterial
@@ -270,7 +279,6 @@ function SoldierPortraitFrame({
         />
       </mesh>
 
-      {/* Real Soldier Portrait Plane (gently gallery-lit, never washed out by Bloom) */}
       <mesh position={[0, 0, 0.046]}>
         <planeGeometry args={[1.2, 1.5]} />
         <meshStandardMaterial
@@ -289,7 +297,6 @@ function SoldierPortraitFrame({
 export default function MemorialMonoliths({ selectedSoldier, onSelectSoldier }) {
   const headerTexture = useWallHeaderTexture();
 
-  // Merge soldiers.json cleanly with fallback list so all 20 plaques always render
   const soldiers = useMemo(() => {
     const list = Array.isArray(rawSoldiers)
       ? rawSoldiers
@@ -299,22 +306,20 @@ export default function MemorialMonoliths({ selectedSoldier, onSelectSoldier }) 
     return Array.from({ length: 20 }, (_, i) => list[i] || FALLBACK_GALLANTS[i]);
   }, []);
 
-  // Gentle inward curved Wall of Valour behind the Eternal Flame (center z = -50.2, plateau y = 2.2)
   const arcRadius = 26;
-  const arcCenterZ = -24.2; // Places wall center cleanly at z = -50.2
+  const arcCenterZ = -24.2;
   const wallBaseY = 2.2;
 
-  // 10 columns x 2 rows = 20 framed portraits along the granite curve
   const portraitLayout = useMemo(() => {
     const cols = 10;
-    const totalAngle = 0.62; // ~35.5° sweeping arc facing the viewer
+    const totalAngle = 0.62;
     return soldiers.map((soldier, i) => {
-      const row = Math.floor(i / cols); // 0 = top row, 1 = bottom row
+      const row = Math.floor(i / cols);
       const col = i % cols;
-      const u = col / (cols - 1) - 0.5; // -0.5 to +0.5
+      const u = col / (cols - 1) - 0.5;
       const angle = u * totalAngle;
 
-      const r = arcRadius - 0.42; // Sit slightly proud on the inner granite face
+      const r = arcRadius - 0.42;
       const x = Math.sin(angle) * r;
       const z = arcCenterZ - Math.cos(angle) * r;
       const y = row === 0 ? wallBaseY + 4.35 : wallBaseY + 2.42;
@@ -328,7 +333,6 @@ export default function MemorialMonoliths({ selectedSoldier, onSelectSoldier }) 
     });
   }, [soldiers]);
 
-  // 5 seamlessly joined curved stone wall bays
   const wallSegments = useMemo(() => {
     const count = 5;
     const span = 0.72;
@@ -348,38 +352,32 @@ export default function MemorialMonoliths({ selectedSoldier, onSelectSoldier }) 
 
   return (
     <group name="galwan-wall-of-valour">
-      {/* Curved Dark-Granite Memorial Wall Structure */}
       {wallSegments.map((seg, i) => (
         <group
           key={i}
           position={[seg.x, wallBaseY, seg.z]}
           rotation={[0, seg.rotationY, 0]}
         >
-          {/* Stepped Stone Plinth Base */}
           <mesh position={[0, 0.35, 0.35]} castShadow receiveShadow>
             <boxGeometry args={[seg.width + 0.12, 0.7, 1.45]} />
             <meshStandardMaterial color="#1f2326" roughness={0.88} metalness={0.12} />
           </mesh>
 
-          {/* Second Granite Step */}
           <mesh position={[0, 0.9, 0.18]} castShadow receiveShadow>
             <boxGeometry args={[seg.width + 0.08, 0.45, 1.05]} />
             <meshStandardMaterial color="#272c30" roughness={0.84} metalness={0.15} />
           </mesh>
 
-          {/* Main Polished Black-Grey Granite Wall Slab */}
           <mesh position={[0, 3.65, 0]} castShadow receiveShadow>
             <boxGeometry args={[seg.width, 5.1, 0.72]} />
             <meshStandardMaterial color="#1b1f23" roughness={0.62} metalness={0.22} />
           </mesh>
 
-          {/* Top Stone Cornice Cap */}
           <mesh position={[0, 6.32, 0.08]} castShadow>
             <boxGeometry args={[seg.width + 0.1, 0.3, 0.95]} />
             <meshStandardMaterial color="#2c3136" roughness={0.72} metalness={0.2} />
           </mesh>
 
-          {/* Subtle Gold Architectural Trim Band */}
           <mesh position={[0, 6.14, 0.38]}>
             <boxGeometry args={[seg.width, 0.06, 0.04]} />
             <meshStandardMaterial color="#c9a453" metalness={0.8} roughness={0.25} />
@@ -387,19 +385,23 @@ export default function MemorialMonoliths({ selectedSoldier, onSelectSoldier }) 
         </group>
       ))}
 
-      {/* Engraved Header Plaque at Top Center of the Wall */}
-      <mesh position={[0, wallBaseY + 5.65, arcCenterZ - (arcRadius - 0.44)]}>
-        <planeGeometry args={[7.4, 0.92]} />
-        <meshStandardMaterial
-          map={headerTexture}
-          emissiveMap={headerTexture}
-          emissive="#ffffff"
-          emissiveIntensity={0.4}
-          roughness={0.5}
-        />
-      </mesh>
+      <group position={[0, wallBaseY + 5.65, -49.58]}>
+        <mesh position={[0, 0, 0]} castShadow>
+          <boxGeometry args={[7.1, 0.98, 0.34]} />
+          <meshStandardMaterial color="#14171a" roughness={0.65} metalness={0.25} />
+        </mesh>
+        <mesh position={[0, 0, 0.175]}>
+          <planeGeometry args={[6.95, 0.9]} />
+          <meshStandardMaterial
+            map={headerTexture}
+            emissiveMap={headerTexture}
+            emissive="#ffffff"
+            emissiveIntensity={0.42}
+            roughness={0.5}
+          />
+        </mesh>
+      </group>
 
-      {/* 20 Interactive Real-Photo Portrait Frames */}
       {portraitLayout.map((item) => (
         <SoldierPortraitFrame
           key={item.soldier?.id ?? item.index}
@@ -416,7 +418,6 @@ export default function MemorialMonoliths({ selectedSoldier, onSelectSoldier }) 
         />
       ))}
 
-      {/* Soft Architectural Gallery Lighting across the Wall */}
       <pointLight position={[-6.0, wallBaseY + 5.8, -46.8]} color="#ffe6c2" intensity={5.5} distance={15} />
       <pointLight position={[0.0, wallBaseY + 5.8, -46.5]} color="#ffe6c2" intensity={6.0} distance={16} />
       <pointLight position={[6.0, wallBaseY + 5.8, -46.8]} color="#ffe6c2" intensity={5.5} distance={15} />
