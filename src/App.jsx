@@ -1,122 +1,79 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useRef } from 'react';
+import { Canvas } from '@react-three/fiber';
+import Lenis from 'lenis';
+import GalwanScene from './components/GalwanScene';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const scrollProgress = useRef(0);
+
+  useEffect(() => {
+    const lenis = new Lenis({ duration: 1.4, smoothWheel: true });
+
+    let rafId;
+    function raf(time) {
+      lenis.raf(time);
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      scrollProgress.current = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      rafId = requestAnimationFrame(raf);
+    }
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
+      <div className="canvas-wrapper">
+        <Canvas camera={{ fov: 50, near: 0.1, far: 200 }}>
+          <GalwanScene scrollProgress={scrollProgress} />
+        </Canvas>
+      </div>
+
+      <main className="scroll-content">
+        <section className="chapter">
+          <span className="coords">34°45&apos;N 78°10&apos;E — 14,000 FT</span>
+          <h1>Galwan Valley</h1>
           <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+            Eastern Ladakh. June 15, 2020. An interactive memorial to the twenty
+            Indian Army soldiers who held the ridge in sub-zero darkness.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        </section>
 
-      <div className="ticks"></div>
+        <section className="chapter">
+          <span className="coords">CHAPTER 01 — THE CONFLUENCE</span>
+          <h2>Where Galwan Meets Shyok</h2>
+          <p>
+            Along the Line of Actual Control, steep barren gorges and glacial
+            waters carve a narrow corridor toward Patrolling Point 14.
+          </p>
+        </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <section className="chapter">
+          <span className="coords">CHAPTER 02 — NIGHTFALL AT PP-14</span>
+          <h2>Silence Before Midnight</h2>
+          <p>
+            Bound by decades-old border protocols keeping firearms silent, the
+            engagement unfolded along sheer, freezing cliffs under a moonless sky.
+          </p>
+        </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        <section className="chapter">
+          <span className="coords">CHAPTER 03 — THE TWENTY</span>
+          <h2>16 Bihar &amp; Attached Units</h2>
+          <p>
+            Next milestone: twenty interactive light monoliths rising from this
+            plateau, each honoring a fallen soldier.
+          </p>
+        </section>
+      </main>
+
+      <footer className="hud-footer">
+        <span>SCROLL TO ASCEND</span>
+        <span>LADAKH // LAC</span>
+      </footer>
     </>
-  )
+  );
 }
-
-export default App
